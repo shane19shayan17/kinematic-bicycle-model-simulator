@@ -7,16 +7,32 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     """Launch the simulator with its installed YAML configuration."""
-    config_path = os.path.join(
+    ld = LaunchDescription()
+    
+    sim_config_path = os.path.join(
         get_package_share_directory("sim"), "config", "sim.yaml"
     )
+    
+    controller_config_path = os.path.join(
+        get_package_share_directory("controller"), "config", "controller.yaml"
+    )
+    
+    simulator = Node(
+        package="sim",
+        executable="sim",
+        name="sim",
+        output="screen",
+        parameters=[sim_config_path],
+    )
+    
+    controller = Node(
+        package="controller",
+        executable="controller",
+        name="controller",
+        parameters=[controller_config_path]
+    )
+    
+    ld.add_action(simulator)
+    ld.add_action(controller)
 
-    return LaunchDescription([
-        Node(
-            package="sim",
-            executable="sim",
-            name="sim",
-            output="screen",
-            parameters=[config_path],
-        )
-    ])
+    return ld
