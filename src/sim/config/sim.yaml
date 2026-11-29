@@ -21,8 +21,8 @@ sim:
     initial_heading: 0.0
 
     # State-estimation noise: Gaussian standard deviation
-    state_noise_x_std: 0.01
-    state_noise_y_std: 0.01
+    state_noise_x_std: 0.0
+    state_noise_y_std: 0.0
     state_noise_heading_std: 0.01
 
     # Actuator noise: multiplicative Gaussian standard deviation (% of command)

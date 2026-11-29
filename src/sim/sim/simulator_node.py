@@ -24,7 +24,8 @@ class SimulatorNode(Node):
 
         self.rng = (
             np.random.default_rng(self.random_seed)
-            if self.random_seed >= 0 else np.random.default_rng()
+            if self.random_seed >= 0 
+            else np.random.default_rng()
         )
 
         initial_state = ModelState(
@@ -67,8 +68,7 @@ class SimulatorNode(Node):
         )
 
         self.get_logger().info(
-            f"Simulator started at {self.frequency:.1f} Hz; "
-            "subscribing to /cmd_vel."
+            f"Simulator started at {self.frequency:.1f} Hz"
         )
 
     def _declare_parameters(self):
