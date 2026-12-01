@@ -1,3 +1,6 @@
 controller:
   ros__parameters:
-    task: "straight_line"
+    frequency: 20
+
+    # ['circle', 'straight_line']
+    task: "circle"

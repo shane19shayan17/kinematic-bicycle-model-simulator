@@ -1,0 +1,2 @@
+float32 wheelbase
+float32 max_steer

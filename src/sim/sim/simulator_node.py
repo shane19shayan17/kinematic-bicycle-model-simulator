@@ -5,8 +5,14 @@ import threading
 import numpy as np
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import (
+    QoSProfile,
+    DurabilityPolicy,
+    ReliabilityPolicy,
+    HistoryPolicy,
+)
 
-from sim_interfaces.msg import CmdVel, VehicleState
+from sim_interfaces.msg import CmdVel, VehicleState, RobotConfig
 
 from .bicycle_model import BicycleModel, VehicleState as ModelState
 from .visualizer import SimulatorVisualizer
@@ -21,7 +27,7 @@ class SimulatorNode(Node):
         self._declare_parameters()
         self._read_parameters()
         self._validate_parameters()
-
+        
         self.rng = (
             np.random.default_rng(self.random_seed)
             if self.random_seed >= 0 
@@ -66,6 +72,20 @@ class SimulatorNode(Node):
         self.visualizer.update_state(
             self.initial_x, self.initial_y, self.initial_heading
         )
+        
+        transient_local_qos = QoSProfile(
+            history=HistoryPolicy.KEEP_LAST,            # keep the last N messages
+            depth=1,                                    # N = 1 -> only the latest
+            reliability=ReliabilityPolicy.RELIABLE,     # required for transient_local
+            durability=DurabilityPolicy.TRANSIENT_LOCAL # the important line
+        )
+        self.config_publisher_ = self.create_publisher(
+            RobotConfig,
+            "/robot_config",
+            transient_local_qos
+        )
+        # publish robot config 
+        self.publish_config()
 
         self.get_logger().info(
             f"Simulator started at {self.frequency:.1f} Hz"
@@ -148,6 +168,13 @@ class SimulatorNode(Node):
             raise ValueError("Noise parameters cannot be negative")
         if self.footprint_max_points < 2:
             raise ValueError("footprint_max_points must be at least 2")
+
+    def publish_config(self):
+        msg: RobotConfig = RobotConfig()
+        msg.wheelbase = self.wheelbase
+        msg.max_steer = self.max_steering_angle
+        
+        self.config_publisher_.publish(msg)
 
     def command_callback(self, message: CmdVel):
         """Store the newest velocity and steering command."""
